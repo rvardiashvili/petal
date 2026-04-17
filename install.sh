@@ -114,16 +114,32 @@ download_and_install() {
     fi
 
     tar -xzf "$tmp/petal.tar.gz" -C "$tmp"
-    if [ ! -f "$tmp/petal" ]; then
+
+    # The release workflow stages files inside a subdir named after the
+    # tarball (petal-v1.0.0-x86_64-linux/petal), so the binary might be
+    # at the top level OR one level down. Find it either way.
+    bin_path=""
+    for candidate in "$tmp/petal" "$tmp"/*/petal; do
+        [ -f "$candidate" ] && bin_path=$candidate && break
+    done
+    if [ -z "$bin_path" ]; then
         echo "error: tarball missing petal binary" >&2
+        echo "  tarball contents:" >&2
+        (cd "$tmp" && find . -maxdepth 3 -type f | sed 's/^/    /' >&2)
         exit 1
     fi
 
+    # Find man pages wherever they landed.
+    man_dir=""
+    for candidate in "$tmp/man" "$tmp"/*/man; do
+        [ -d "$candidate" ] && man_dir=$candidate && break
+    done
+
     echo "==> installing files to $PREFIX"
     install -d "$PREFIX/bin" "$PREFIX/share/man/man1"
-    install -m 755 "$tmp/petal" "$PREFIX/bin/petal"
-    if [ -d "$tmp/man" ]; then
-        install -m 644 "$tmp"/man/*.1 "$PREFIX/share/man/man1/" 2>/dev/null || true
+    install -m 755 "$bin_path" "$PREFIX/bin/petal"
+    if [ -n "$man_dir" ]; then
+        install -m 644 "$man_dir"/*.1 "$PREFIX/share/man/man1/" 2>/dev/null || true
     fi
 
     _finalize_install "v$version"
