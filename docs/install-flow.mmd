@@ -1,0 +1,15 @@
+flowchart LR
+    A["petal install firefox"] --> B{Waterfall Search}
+    B -->|found in pacman| C["Install natively"]
+    B -->|found in flatpak| D["Install via flatpak"]
+    B -->|found in ubuntu container| E{Container soil}
+    E -->|confirm| F["Install in container"]
+    F --> G["Graft to host"]
+    G --> H["firefox in PATH +<br/>app launcher"]
+    B -->|not found| I["Not found — try<br/>petal seed"]
+
+    style A fill:#7b2cbf,color:#fff
+    style C fill:#1b4332,color:#fff
+    style D fill:#1b4332,color:#fff
+    style H fill:#1b4332,color:#fff
+    style I fill:#641220,color:#fff

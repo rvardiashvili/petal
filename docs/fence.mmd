@@ -1,0 +1,30 @@
+graph LR
+    subgraph host["Host System"]
+        wrapper["~/.local/bin/signal<br/><small>wrapper script</small>"]
+        manifest["fences/signal.toml<br/><small>permission manifest</small>"]
+        themes["Themes + Fonts<br/><small>read-only</small>"]
+    end
+
+    subgraph fence["Podman Container"]
+        app["Signal Desktop<br/><small>/usr/bin/signal</small>"]
+    end
+
+    manifest -->|"network: full<br/>display: wayland<br/>audio: yes<br/>home-ro: ~/Downloads"| fence
+    wrapper -->|"petal fence run"| fence
+    themes -.->|"bind mount :ro"| fence
+
+    blocked1["Camera"] -.-x fence
+    blocked2["GPU"] -.-x fence
+    blocked3["USB"] -.-x fence
+    blocked4["System D-Bus"] -.-x fence
+    blocked5["Home write"] -.-x fence
+
+    style host fill:#1a1a2e,stroke:#16213e,color:#e0e0e0
+    style fence fill:#0f3460,stroke:#533483,color:#e0e0e0
+    style blocked1 fill:#641220,stroke:#a4161a,color:#e0e0e0
+    style blocked2 fill:#641220,stroke:#a4161a,color:#e0e0e0
+    style blocked3 fill:#641220,stroke:#a4161a,color:#e0e0e0
+    style blocked4 fill:#641220,stroke:#a4161a,color:#e0e0e0
+    style blocked5 fill:#641220,stroke:#a4161a,color:#e0e0e0
+    style app fill:#1b4332,color:#fff
+    style wrapper fill:#7b2cbf,color:#fff

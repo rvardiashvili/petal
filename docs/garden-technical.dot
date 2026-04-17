@@ -1,0 +1,122 @@
+digraph garden {
+    bgcolor="#1a1a2e"
+    fontname="Sans"
+    fontcolor="#e0e0e0"
+    rankdir=TB
+    newrank=true
+    pad=0.5
+    nodesep=0.4
+    ranksep=0.6
+    label=<<br/><font point-size="28" color="#9d4edd"><b>The Petal Garden</b></font><br/><font point-size="14" color="#8888aa">your system, tended by petal</font><br/><br/>>
+    labelloc=t
+
+    // Petal core - the gardener
+    petal [
+        label=<<font point-size="18"><b>petal</b></font><br/><font point-size="10" color="#ccaaee">the gardener</font>>
+        shape=diamond
+        style=filled
+        fillcolor="#7b2cbf"
+        fontcolor=white
+        color="#9d4edd"
+        penwidth=2
+    ]
+
+    // ---- SOILS (ground layer) ----
+    subgraph cluster_soils {
+        label=<<font point-size="16" color="#40916c"><b>Soils</b></font><br/><font point-size="11" color="#6aaa8a">where packages grow</font>>
+        style="rounded,filled"
+        fillcolor="#0d1f14"
+        color="#2d6a4f"
+        fontname="Sans"
+
+        subgraph cluster_native {
+            label=<<font point-size="12" color="#52b788">Native Soil</font>>
+            style="rounded,filled"
+            fillcolor="#1a3a24"
+            color="#40916c"
+
+            pacman [label="pacman\nArch" shape=tab style=filled fillcolor="#2d6a4f" fontcolor=white color="#52b788"]
+            apt [label="apt\nDebian/Ubuntu" shape=tab style=filled fillcolor="#2d6a4f" fontcolor=white color="#52b788"]
+            dnf [label="dnf\nFedora" shape=tab style=filled fillcolor="#2d6a4f" fontcolor=white color="#52b788"]
+            zypper [label="zypper\nopenSUSE" shape=tab style=filled fillcolor="#2d6a4f" fontcolor=white color="#52b788"]
+            apk [label="apk\nAlpine" shape=tab style=filled fillcolor="#2d6a4f" fontcolor=white color="#52b788"]
+            xbps [label="xbps\nVoid" shape=tab style=filled fillcolor="#2d6a4f" fontcolor=white color="#52b788"]
+        }
+
+        subgraph cluster_containers {
+            label=<<font point-size="12" color="#74c0fc">Container Soils</font><br/><font point-size="9" color="#6699bb">via Distrobox</font>>
+            style="rounded,filled"
+            fillcolor="#1a2a3a"
+            color="#4488aa"
+
+            ubuntu [label="Ubuntu" shape=box3d style=filled fillcolor="#335577" fontcolor=white color="#5599bb"]
+            fedora [label="Fedora" shape=box3d style=filled fillcolor="#335577" fontcolor=white color="#5599bb"]
+            alpine_c [label="Alpine" shape=box3d style=filled fillcolor="#335577" fontcolor=white color="#5599bb"]
+            debian [label="Debian" shape=box3d style=filled fillcolor="#335577" fontcolor=white color="#5599bb"]
+        }
+
+        subgraph cluster_universal {
+            label=<<font point-size="12" color="#ffd43b">Universal</font>>
+            style="rounded,filled"
+            fillcolor="#2a2a1a"
+            color="#887722"
+
+            flatpak [label="Flatpak" shape=component style=filled fillcolor="#554422" fontcolor=white color="#aa8833"]
+            snap [label="Snap" shape=component style=filled fillcolor="#554422" fontcolor=white color="#aa8833"]
+            nix [label="Nix" shape=component style=filled fillcolor="#554422" fontcolor=white color="#aa8833"]
+        }
+    }
+
+    // ---- PLANTS (growing from soils) ----
+    subgraph cluster_plants {
+        label=<<font point-size="16" color="#69db7c"><b>Plants</b></font><br/><font point-size="11" color="#6aaa8a">installed packages</font>>
+        style="rounded,filled"
+        fillcolor="#0d2818"
+        color="#40916c"
+
+        firefox [label="firefox\npacman" shape=note style=filled fillcolor="#1b4332" fontcolor="#b7e4c7" color="#52b788"]
+        gerbv [label="gerbv\nubuntu" shape=note style=filled fillcolor="#1b4332" fontcolor="#b7e4c7" color="#52b788"]
+        telegram [label="telegram\nflatpak" shape=note style=filled fillcolor="#1b4332" fontcolor="#b7e4c7" color="#52b788"]
+        gcc [label="gcc\npacman" shape=note style=filled fillcolor="#1b4332" fontcolor="#b7e4c7" color="#52b788"]
+    }
+
+    // ---- FENCES (walled off) ----
+    subgraph cluster_fences {
+        label=<<font point-size="16" color="#ff6b6b"><b>Fences</b></font><br/><font point-size="11" color="#cc7777">isolated apps</font>>
+        style="rounded,bold,filled"
+        fillcolor="#2a0f0f"
+        color="#a4161a"
+        penwidth=3
+
+        signal [label="Signal\nnet, wayland, audio" shape=house style=filled fillcolor="#641220" fontcolor="#ffaaaa" color="#e5383b"]
+        obsidian [label="Obsidian\nwayland, gpu" shape=house style=filled fillcolor="#641220" fontcolor="#ffaaaa" color="#e5383b"]
+        sandboxed [label="untrusted.bin\nno permissions" shape=house style=filled fillcolor="#3a0a0a" fontcolor="#cc6666" color="#881111"]
+    }
+
+    // ---- GRAFTS (connections to host) ----
+    subgraph cluster_grafts {
+        label=<<font point-size="14" color="#adb5bd"><b>Grafts</b></font><br/><font point-size="10" color="#777788">exported to host</font>>
+        style="rounded,filled"
+        fillcolor="#1a1a2e"
+        color="#495057"
+
+        bin_gerbv [label="~/.local/bin/gerbv" shape=plaintext fontcolor="#adb5bd"]
+        bin_signal [label="~/.local/bin/signal" shape=plaintext fontcolor="#adb5bd"]
+        desktop [label=".desktop files\napp launchers" shape=plaintext fontcolor="#adb5bd"]
+    }
+
+    // ---- CONNECTIONS ----
+    petal -> pacman [color="#52b788" style=dashed arrowhead=none]
+    petal -> ubuntu [color="#5599bb" style=dashed arrowhead=none]
+    petal -> flatpak [color="#aa8833" style=dashed arrowhead=none]
+    petal -> signal [color="#e5383b" style=dashed arrowhead=none]
+
+    pacman -> firefox [color="#52b788" label="  install" fontcolor="#52b788" fontsize=9]
+    ubuntu -> gerbv [color="#5599bb" label="  install" fontcolor="#5599bb" fontsize=9]
+    flatpak -> telegram [color="#aa8833" label="  install" fontcolor="#aa8833" fontsize=9]
+    pacman -> gcc [color="#52b788" style=dotted]
+
+    gerbv -> bin_gerbv [color="#6c757d" label="graft" fontcolor="#6c757d" fontsize=9 style=dashed]
+    signal -> bin_signal [color="#6c757d" label="graft" fontcolor="#6c757d" fontsize=9 style=dashed]
+    gerbv -> desktop [color="#6c757d" style=dotted]
+}

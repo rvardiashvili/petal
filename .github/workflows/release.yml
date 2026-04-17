@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-linux
+            os: ubuntu-latest
+            rust_target: x86_64-unknown-linux-gnu
+          - target: aarch64-linux
+            os: ubuntu-latest
+            rust_target: aarch64-unknown-linux-gnu
+            cross: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Install cross (for aarch64)
+        if: matrix.cross
+        run: cargo install cross --locked
+
+      - name: Build (native)
+        if: '!matrix.cross'
+        run: cargo build --release --locked --target ${{ matrix.rust_target }}
+
+      - name: Build (cross)
+        if: matrix.cross
+        run: cross build --release --locked --target ${{ matrix.rust_target }}
+
+      - name: Build man pages
+        run: |
+          if cargo run --release --bin petal-mangen --target ${{ matrix.rust_target }} 2>/dev/null; then
+            echo "man pages generated"
+          else
+            echo "no mangen binary, skipping"
+            mkdir -p target/man
+          fi
+        continue-on-error: true
+
+      - name: Package tarball
+        run: |
+          VERSION="${{ inputs.tag || github.ref_name }}"
+          VERSION="${VERSION#v}"
+          STAGE="petal-v${VERSION}-${{ matrix.target }}"
+          mkdir -p "$STAGE"
+          cp "target/${{ matrix.rust_target }}/release/petal" "$STAGE/"
+          if [ -d target/man ] && [ -n "$(ls -A target/man 2>/dev/null)" ]; then
+            mkdir -p "$STAGE/man"
+            cp target/man/*.1 "$STAGE/man/" 2>/dev/null || true
+          fi
+          tar -czf "${STAGE}.tar.gz" "$STAGE"
+          sha256sum "${STAGE}.tar.gz" > "${STAGE}.tar.gz.sha256"
+          ls -la "${STAGE}.tar.gz"*
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: petal-${{ matrix.target }}
+          path: petal-v*.tar.gz*
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/petal-v*.tar.gz
+            dist/petal-v*.tar.gz.sha256
+          body: |
+            ## Install
+
+            ```
+            curl -sSL https://raw.githubusercontent.com/${{ github.repository }}/main/install.sh | sudo bash
+            ```
+
+            ## Manual
+
+            Download the tarball for your platform below, extract, and copy the `petal`
+            binary to `/usr/local/bin/`.

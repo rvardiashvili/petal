@@ -1,0 +1,88 @@
+graph TB
+    subgraph garden["The Garden"]
+        direction TB
+
+        petal["Petal"]
+
+        subgraph soils["Soils — package sources"]
+            direction LR
+
+            subgraph native["Native Soil"]
+                pacman["pacman<br/><small>Arch</small>"]
+                apt["apt<br/><small>Debian/Ubuntu</small>"]
+                dnf["dnf<br/><small>Fedora</small>"]
+                zypper["zypper<br/><small>openSUSE</small>"]
+                apk["apk<br/><small>Alpine</small>"]
+                xbps["xbps<br/><small>Void</small>"]
+                emerge["emerge<br/><small>Gentoo</small>"]
+            end
+
+            subgraph containers["Container Soils — Distrobox"]
+                ubuntu["Ubuntu"]
+                fedora["Fedora"]
+                alpine_c["Alpine"]
+                debian["Debian"]
+                arch_c["Arch"]
+                nixpkgs["NixOS"]
+            end
+
+            subgraph universal["Universal Soils"]
+                flatpak["Flatpak"]
+                snap["Snap"]
+                nix["Nix"]
+            end
+        end
+
+        subgraph plants["Plants — installed packages"]
+            direction LR
+            firefox["firefox<br/><small>pacman</small>"]
+            gerbv["gerbv<br/><small>ubuntu</small>"]
+            telegram["telegram<br/><small>flatpak</small>"]
+            spotify["spotify<br/><small>snap</small>"]
+        end
+
+        subgraph fences["Fences — isolated apps"]
+            direction LR
+            signal["Signal<br/><small>net, wayland, audio</small>"]
+            obsidian["Obsidian<br/><small>wayland, gpu, home-rw</small>"]
+            untrusted["sketchy-app<br/><small>fully sandboxed</small>"]
+        end
+
+        subgraph grafts["Grafts — host integration"]
+            direction LR
+            graft1["~/.local/bin/gerbv"]
+            graft2["~/.local/bin/signal"]
+            desktop1[".desktop files<br/><small>app launchers</small>"]
+        end
+
+        subgraph infra["Infrastructure"]
+            direction LR
+            adapters["Adapter Scripts<br/><small>apt.sh, pacman.sh, dnf.sh...</small>"]
+            db["petal.db<br/><small>SQLite</small>"]
+            audit["Audit Log"]
+            config["Config<br/><small>petal.toml + soils.d/</small>"]
+        end
+    end
+
+    petal -->|waterfall search| soils
+    petal -->|install + graft| plants
+    petal -->|isolate| fences
+    soils -->|adapter scripts| adapters
+    plants -->|grafted to host| grafts
+    fences -->|podman + permissions| grafts
+    plants --> db
+    fences --> db
+    grafts --> db
+    petal --> audit
+    petal --> config
+
+    style garden fill:#1a1a2e,stroke:#16213e,color:#e0e0e0
+    style soils fill:#0f3460,stroke:#533483,color:#e0e0e0
+    style native fill:#1a472a,stroke:#2d6a4f,color:#e0e0e0
+    style containers fill:#2d3436,stroke:#636e72,color:#e0e0e0
+    style universal fill:#2d3436,stroke:#636e72,color:#e0e0e0
+    style plants fill:#1b4332,stroke:#40916c,color:#e0e0e0
+    style fences fill:#641220,stroke:#a4161a,color:#e0e0e0
+    style grafts fill:#3d405b,stroke:#6c757d,color:#e0e0e0
+    style infra fill:#212529,stroke:#495057,color:#e0e0e0
+    style petal fill:#7b2cbf,stroke:#9d4edd,color:#fff

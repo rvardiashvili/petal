@@ -1,0 +1,129 @@
+digraph garden {
+    bgcolor="#0a0e1a"
+    fontname="Sans"
+    rankdir=BT
+    pad=0.8
+    nodesep=0.3
+    ranksep=0.7
+    label=<<br/><font point-size="32" color="#b388ff"><b>The Petal Garden</b></font><br/><font point-size="13" color="#7c6f9f">your packages, growing in harmony</font><br/><br/>>
+    labelloc=t
+
+    // ======== GROUND / SOIL LAYER (bottom) ========
+    subgraph cluster_ground {
+        label=""
+        style="filled,rounded"
+        fillcolor="#1a130a"
+        color="#3d2b1f"
+        penwidth=0
+
+        subgraph cluster_native_soil {
+            label=<<font point-size="13" color="#8b6914"><b>Native Soil</b></font>>
+            style="filled,rounded"
+            fillcolor="#2a1f0a::#1a130a"
+            color="#5c4a1e"
+            penwidth=1
+
+            pacman [label=<<b>pacman</b><br/><font point-size="9" color="#aa9955">Arch</font>> shape=rectangle style="filled,rounded" fillcolor="#3d2b1f" fontcolor="#d4a843" color="#5c4a1e" penwidth=1]
+            apt [label=<<b>apt</b><br/><font point-size="9" color="#aa9955">Debian</font>> shape=rectangle style="filled,rounded" fillcolor="#3d2b1f" fontcolor="#d4a843" color="#5c4a1e"]
+            dnf [label=<<b>dnf</b><br/><font point-size="9" color="#aa9955">Fedora</font>> shape=rectangle style="filled,rounded" fillcolor="#3d2b1f" fontcolor="#d4a843" color="#5c4a1e"]
+            zypper [label=<<b>zypper</b><br/><font point-size="9" color="#aa9955">SUSE</font>> shape=rectangle style="filled,rounded" fillcolor="#3d2b1f" fontcolor="#d4a843" color="#5c4a1e"]
+            apk [label=<<b>apk</b><br/><font point-size="9" color="#aa9955">Alpine</font>> shape=rectangle style="filled,rounded" fillcolor="#3d2b1f" fontcolor="#d4a843" color="#5c4a1e"]
+            xbps [label=<<b>xbps</b><br/><font point-size="9" color="#aa9955">Void</font>> shape=rectangle style="filled,rounded" fillcolor="#3d2b1f" fontcolor="#d4a843" color="#5c4a1e"]
+        }
+
+        subgraph cluster_container_soil {
+            label=<<font point-size="13" color="#5599cc"><b>Container Soil</b></font><br/><font point-size="9" color="#446688">Distrobox</font>>
+            style="filled,rounded"
+            fillcolor="#0f1a2a"
+            color="#335577"
+
+            ubuntu [label="Ubuntu" shape=box3d style=filled fillcolor="#1a2a3a" fontcolor="#88bbdd" color="#4488aa"]
+            fedora [label="Fedora" shape=box3d style=filled fillcolor="#1a2a3a" fontcolor="#88bbdd" color="#4488aa"]
+            alpine_c [label="Alpine" shape=box3d style=filled fillcolor="#1a2a3a" fontcolor="#88bbdd" color="#4488aa"]
+            debian [label="Debian" shape=box3d style=filled fillcolor="#1a2a3a" fontcolor="#88bbdd" color="#4488aa"]
+        }
+
+        subgraph cluster_univ_soil {
+            label=<<font point-size="13" color="#eebb33"><b>Universal Soil</b></font>>
+            style="filled,rounded"
+            fillcolor="#1a1a0a"
+            color="#665522"
+
+            flatpak [label="Flatpak" shape=hexagon style=filled fillcolor="#332a0f" fontcolor="#eebb33" color="#887722"]
+            snap [label="Snap" shape=hexagon style=filled fillcolor="#332a0f" fontcolor="#eebb33" color="#887722"]
+            nix [label="Nix" shape=hexagon style=filled fillcolor="#332a0f" fontcolor="#eebb33" color="#887722"]
+        }
+    }
+
+    // ======== PLANTS (growing upward from soil) ========
+    subgraph cluster_plants {
+        label=<<font point-size="15" color="#66dd77"><b>Plants</b></font>>
+        style="filled,rounded"
+        fillcolor="#0a1a0f"
+        color="#2d6a4f"
+
+        firefox [label=<<b>firefox</b><br/><font point-size="9" color="#88cc99">from pacman</font>> shape=oval style=filled fillcolor="#1a3a24" fontcolor="#aaffbb" color="#44aa66" penwidth=2]
+        gcc [label=<<b>gcc</b><br/><font point-size="9" color="#88cc99">from pacman</font>> shape=oval style=filled fillcolor="#1a3a24" fontcolor="#aaffbb" color="#44aa66"]
+        gerbv [label=<<b>gerbv</b><br/><font point-size="9" color="#88bbdd">from ubuntu</font>> shape=oval style=filled fillcolor="#1a2a3a" fontcolor="#aaddff" color="#5599bb" penwidth=2]
+        telegram [label=<<b>telegram</b><br/><font point-size="9" color="#eebb33">from flatpak</font>> shape=oval style=filled fillcolor="#2a2a0f" fontcolor="#ffdd66" color="#aa8833"]
+        spotify [label=<<b>spotify</b><br/><font point-size="9" color="#eebb33">from snap</font>> shape=oval style=filled fillcolor="#2a2a0f" fontcolor="#ffdd66" color="#aa8833"]
+    }
+
+    // ======== FENCES (walled garden section) ========
+    subgraph cluster_fences {
+        label=<<font point-size="15" color="#ff7777"><b>Fences</b></font><br/><font point-size="10" color="#cc6666">isolated &amp; sandboxed</font>>
+        style="filled,bold,rounded"
+        fillcolor="#1a0808"
+        color="#aa2222"
+        penwidth=4
+
+        signal [label=<<b>Signal</b><br/><font point-size="9" color="#ff9999">net, wayland, audio</font>> shape=house style=filled fillcolor="#3a1111" fontcolor="#ffaaaa" color="#cc3333" penwidth=2]
+        obsidian [label=<<b>Obsidian</b><br/><font point-size="9" color="#ff9999">wayland, gpu</font>> shape=house style=filled fillcolor="#3a1111" fontcolor="#ffaaaa" color="#cc3333"]
+        sandboxed [label=<<b>untrusted.bin</b><br/><font point-size="9" color="#884444">no permissions</font>> shape=house style=filled fillcolor="#220808" fontcolor="#aa5555" color="#661111" penwidth=3]
+    }
+
+    // ======== GRAFTS (vines reaching to host) ========
+    subgraph cluster_grafts {
+        label=<<font point-size="13" color="#b388ff"><b>Grafts</b></font><br/><font point-size="9" color="#8866bb">exported to your desktop</font>>
+        style="filled,rounded"
+        fillcolor="#15102a"
+        color="#553399"
+
+        bin_gerbv [label="~/.local/bin/gerbv" shape=plaintext fontcolor="#bb99ff" fontsize=10]
+        bin_signal [label="~/.local/bin/signal" shape=plaintext fontcolor="#bb99ff" fontsize=10]
+        desktops [label=".desktop entries\nin app launcher" shape=plaintext fontcolor="#8866bb" fontsize=10]
+    }
+
+    // ======== PETAL (the gardener, top center) ========
+    petal [
+        label=<<font point-size="20"><b>petal</b></font><br/><font point-size="10" color="#ccaaee">the gardener</font>>
+        shape=diamond
+        style=filled
+        fillcolor="#7b2cbf"
+        fontcolor=white
+        color="#b388ff"
+        penwidth=3
+        width=1.5
+        height=1
+    ]
+
+    // ======== EDGES (roots, stems, vines) ========
+
+    // Soil -> Plants (roots growing up)
+    pacman -> firefox [color="#44aa66:#2d6a4f" style=bold penwidth=2 arrowhead=normal]
+    pacman -> gcc [color="#44aa66" style=dotted]
+    ubuntu -> gerbv [color="#5599bb:#335577" style=bold penwidth=2]
+    flatpak -> telegram [color="#aa8833" style=bold]
+    snap -> spotify [color="#aa8833" style=dotted]
+
+    // Plants -> Grafts (vines)
+    gerbv -> bin_gerbv [color="#8855cc" style=dashed label="  graft" fontcolor="#8855cc" fontsize=9]
+    gerbv -> desktops [color="#553399" style=dotted]
+    signal -> bin_signal [color="#8855cc" style=dashed label="  graft" fontcolor="#8855cc" fontsize=9]
+
+    // Petal tends everything
+    petal -> firefox [color="#9d4edd44" style=dotted arrowhead=none]
+    petal -> gerbv [color="#9d4edd44" style=dotted arrowhead=none]
+    petal -> signal [color="#9d4edd44" style=dotted arrowhead=none]
+    petal -> bin_gerbv [color="#9d4edd44" style=dotted arrowhead=none]
+}
