@@ -38,50 +38,6 @@ petal sync                   # Detects all the apps you have installed via any o
 
 Petal auto-detects your system on first run. No configuration needed.
 
----
-
-## The Garden
-
-Think of your system as a garden. Petal tends it.
-
-![The Garden](docs/garden.png)
-
-### What happens when you run `petal install`
-
-![Install Flow](docs/install-flow.png)
-
-### How it works
-
-1. **Soils** are package sources. Your native PM (pacman, apt, dnf...) is a
-   soil. An Ubuntu container is a soil. Flatpak is a soil. Each soil has an
-   **adapter script** that translates petal's standard actions (install, remove,
-   search, upgrade, etc.) into the soil's native commands.
-
-2. **Waterfall search** — when you `petal install firefox`, petal checks every
-   enabled soil in priority order. If it's in your native PM, it installs
-   directly. If it's only available in a container soil, it asks you first.
-
-3. **Container soils** run other distros inside Distrobox containers on your
-   host. `petal soil enable ubuntu` pulls Ubuntu and sets up Distrobox.
-   Packages installed from container soils are **grafted** to the host — the
-   binary appears in your `$PATH` and the `.desktop` file shows up in your
-   app launcher, as if the package were native.
-
-4. **Fences** are isolated environments for untrusted apps. Each fence is a
-   dedicated Podman container with an explicit permission manifest: you
-   choose exactly what the app can access (network, display, audio, filesystem
-   paths, devices). Permissions are enforced via Podman flags, not trust.
-
-5. **Garden** is a full TUI package manager with 5 panels (soils, plants,
-   fences, grafts, audit log), search, filters, and install/remove/upgrade
-   actions — all with mouse support.
-
-### Fence isolation model
-
-![Fence Isolation](docs/fence.png)
-
----
-
 ## Install
 
 One-liner (downloads the latest release tarball, installs to `/opt/petal/bin`
@@ -142,6 +98,49 @@ petal garden
 # Upgrade everything
 petal upgrade --all
 ```
+
+---
+---
+
+## The Garden
+
+Think of your system as a garden. Petal tends it.
+
+![The Garden](docs/garden.png)
+
+### What happens when you run `petal install`
+
+![Install Flow](docs/install-flow.png)
+
+### How it works
+
+1. **Soils** are package sources. Your native PM (pacman, apt, dnf...) is a
+   soil. An Ubuntu container is a soil. Flatpak is a soil. Each soil has an
+   **adapter script** that translates petal's standard actions (install, remove,
+   search, upgrade, etc.) into the soil's native commands.
+
+2. **Waterfall search** — when you `petal install firefox`, petal checks every
+   enabled soil in priority order. If it's in your native PM, it installs
+   directly. If it's only available in a container soil, it asks you first.
+
+3. **Container soils** run other distros inside Distrobox containers on your
+   host. `petal soil enable ubuntu` pulls Ubuntu and sets up Distrobox.
+   Packages installed from container soils are **grafted** to the host — the
+   binary appears in your `$PATH` and the `.desktop` file shows up in your
+   app launcher, as if the package were native.
+
+4. **Fences** are isolated environments for untrusted apps. Each fence is a
+   dedicated Podman container with an explicit permission manifest: you
+   choose exactly what the app can access (network, display, audio, filesystem
+   paths, devices). Permissions are enforced via Podman flags, not trust.
+
+5. **Garden** is a full TUI package manager with 5 panels (soils, plants,
+   fences, grafts, audit log), search, filters, and install/remove/upgrade
+   actions — all with mouse support.
+
+### Fence isolation model
+
+![Fence Isolation](docs/fence.png)
 
 ---
 
@@ -315,6 +314,8 @@ Everything is auto-generated on first run. Manual tweaking is optional.
 | `~/.local/share/petal/audit.log` | Operation audit trail |
 
 ---
+
+
 
 ## License
 
